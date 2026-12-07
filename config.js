@@ -1,5 +1,4 @@
 // ============================================================
-//  SETUP: paste your Google Apps Script web app URL below.
-//  (See README.md, step 1.) Everything else works without edits.
+//  Google Apps Script web app URL (score sheet).
 // ============================================================
-window.SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
+window.SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxaAmi9s1EHIUvyR0gKCHpfZ_aeN6XRxnMod3RGxpT2bsK6Y7a4Vx_AC1RWKs2p__EW/exec";
