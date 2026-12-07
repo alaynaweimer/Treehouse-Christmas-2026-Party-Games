@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Emoji Decode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← Party home</a>
+  <h1>Holiday Emoji Decode</h1>
+  <p>Guess the holiday movie or song from each emoji clue.</p>
+</header>
+<main>
+  <section id="start" class="card">
+    <label class="lbl" for="name">Your name</label>
+    <input type="text" id="name" maxlength="60" autocomplete="name" placeholder="First and last name">
+    <p class="mut"><span id="count"></span> questions. Your time is the tiebreaker, so be quick!</p>
+    <button class="btn" id="go">Start the game</button>
+    <div class="err" id="startErr"></div>
+  </section>
+  <section id="game" class="hide">
+    <div id="qs"></div>
+    <div class="bar">
+      <span class="mut" id="progress"></span>
+      <button class="btn" id="submit" disabled>Submit answers</button>
+    </div>
+  </section>
+  <section id="done" class="hide">
+    <div class="card" style="text-align:center">
+      <div class="mut">Nice work, <span id="who"></span>!</div>
+      <div class="big" id="score"></div>
+      <div class="mut" id="timeTxt"></div>
+      <div class="mut" id="saved" style="margin-top:8px"></div>
+      <p style="margin:16px 0 4px"><a class="btn green" href="index.html">Back to the party</a></p>
+    </div>
+    <h2>Answers</h2>
+    <div id="review"></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+window.GAME = { id: "emoji", items: [
+  {e:"🏠🧒😱", a:"Home Alone", o:["Home for the Holidays","The Family Stone","Kevin's Christmas"]},
+  {e:"🧝‍♂️🍝", a:"Elf", o:["The Santa Clause","Jingle All the Way","Spaghetti Christmas"]},
+  {e:"💚😠🎄", a:"The Grinch", o:["Scrooged","Bad Santa","A Christmas Carol"]},
+  {e:"🐻‍❄️🚂", a:"The Polar Express", o:["Arctic Train","Frozen","Snow Train Express"]},
+  {e:"🦌🔴👃", a:"Rudolph the Red-Nosed Reindeer", o:["Prancer","Here Comes Santa Claus","Olive the Other Reindeer"]},
+  {e:"⛄🎩", a:"Frosty the Snowman", o:["Jack Frost","Let It Snow","Snowman's Top Hat"]},
+  {e:"🔔🔔🪨", a:"Jingle Bell Rock", o:["Jingle Bells","Silver Bells","Rockin' Around the Christmas Tree"]},
+  {e:"😱🎃🎄", a:"The Nightmare Before Christmas", o:["Halloween Christmas","Krampus","Corpse Bride"]},
+  {e:"🎅⚖️🏙️", a:"Miracle on 34th Street", o:["Santa Claus Is Comin' to Town","The Santa Trial","Christmas in Manhattan"]},
+  {e:"🤫🌙", a:"Silent Night", o:["O Holy Night","Midnight Clear","Quiet Christmas"]},
+  {e:"🎸🎄", a:"Rockin' Around the Christmas Tree", o:["Jingle Bell Rock","O Christmas Tree","Holly Jolly Christmas"]},
+  {e:"❄️👸⛄", a:"Frozen", o:["Snow White","The Snow Queen","Frosty Returns"]}
+]};
+</script>
+<script src="quiz.js"></script>
+</body>
+</html>

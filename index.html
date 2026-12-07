@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treehouse Holiday Party</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.game{display:flex;flex-direction:column;gap:6px}
+.game .icon{font-size:42px;line-height:1}
+.game h2{margin:4px 0 0}
+.game p{margin:0 0 10px;flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--ink);align-self:flex-start}
+.tag.online{background:var(--green);color:#fff}
+.score{margin-top:18px;text-align:center;padding:26px 18px}
+.items{margin:8px 0 0;padding-left:20px;columns:2;column-gap:24px;font-size:15px}
+@media(max-width:560px){.games{grid-template-columns:minmax(0,1fr)}.items{columns:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Treehouse Holiday Party</h1>
+  <p>Four games, one champion. Points from every game add up on the scoreboard.</p>
+</header>
+<main>
+  <div class="games">
+    <div class="card game">
+      <div class="icon">🎬</div>
+      <span class="tag online">Play on your device</span>
+      <h2>Emoji Decode</h2>
+      <p class="mut">Guess the holiday movie or song from each emoji clue. 12 questions.</p>
+      <a class="btn" href="emoji.html">Play Emoji Decode</a>
+    </div>
+    <div class="card game">
+      <div class="icon">🎁</div>
+      <span class="tag online">Play on your device</span>
+      <h2>Holiday Trivia</h2>
+      <p class="mut">Ten festive questions about traditions around the world.</p>
+      <a class="btn" href="trivia.html">Play Holiday Trivia</a>
+    </div>
+    <div class="card game">
+      <div class="icon">🔍</div>
+      <span class="tag">Live on camera</span>
+      <h2>60-Second Scavenger Hunt</h2>
+      <p class="mut">The host calls out an item. Grab it and hold it up to your camera. First one back gets a point.</p>
+      <details><summary class="mut" style="cursor:pointer">Host's item list</summary>
+        <ol class="items">
+          <li>Something red AND green</li><li>Your favorite mug</li><li>Oldest holiday decoration you own</li>
+          <li>Something that sparkles</li><li>A pet (stuffed animals count)</li><li>Something that smells like the holidays</li>
+          <li>A cozy sock or ugly sweater</li><li>Something you'd regift</li><li>A sweet treat</li>
+          <li>Weirdest thing within arm's reach</li><li>At the clinic? A therapy toy</li><li>At the clinic? Something blue</li>
+        </ol></details>
+    </div>
+    <div class="card game">
+      <div class="icon">🤥</div>
+      <span class="tag">Live on camera</span>
+      <h2>Two Truths &amp; a Holiday Lie</h2>
+      <p class="mut">Share three holiday facts about yourself, one of them made up. Everyone who guesses the lie gets a point, and you get a point if nobody does.</p>
+    </div>
+  </div>
+
+  <div class="card score">
+    <div style="font-size:42px">🏆</div>
+    <h2>Scoreboard</h2>
+    <p class="mut" style="margin:0 0 14px">See who's in the lead across all four games.</p>
+    <a class="btn green" href="scoreboard.html">Open the scoreboard</a>
+  </div>
+</main>
+<script src="common.js"></script>
+</body>
+</html>

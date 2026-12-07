@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← Party home</a>
+  <h1>Party Scoreboard</h1>
+  <p id="sub">Live standings. Updates every few seconds.</p>
+</header>
+<main>
+  <div class="tabs" id="tabs" role="group" aria-label="Which scores to show"></div>
+  <p class="mut" id="status">Loading scores…</p>
+  <ol class="board" id="board" aria-live="polite"></ol>
+
+  <section class="card plain hide" id="hostTools" style="margin-top:22px">
+    <h2>Host tools</h2>
+    <p class="mut">Add people who haven't played an online game yet so you can give them live-game points.</p>
+    <form id="addForm" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input type="text" id="names" placeholder="e.g. Hannah, Christen, Shawn" aria-label="Player names" autocomplete="off" style="flex:1 1 240px">
+      <button class="btn green" type="submit">Add players</button>
+    </form>
+    <p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="ghost" id="copy">Copy final results</button>
+    </p>
+    <div class="err" id="note" style="color:var(--mut)"></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const P = window.Party, $ = P.$, esc = P.esc;
+const GAMES = [
+  { id: "emoji",  name: "Emoji Decode",        type: "quiz" },
+  { id: "trivia", name: "Holiday Trivia",      type: "quiz" },
+  { id: "hunt",   name: "Scavenger Hunt",      type: "live" },
+  { id: "truths", name: "Two Truths & a Lie",  type: "live" }
+];
+const HOST = new URLSearchParams(location.search).has("host");
+let view = "all", rows = [], pending = [], lastSend = 0, inflight = 0;
+
+if (HOST) { $("hostTools").classList.remove("hide"); $("sub").textContent = "Host view: tap + / − on the live games to award points."; }
+
+function tally() {
+  const people = {};
+  const get = n => { const k = P.key(n); if (!k) return null; return people[k] || (people[k] = { name: String(n).trim(), g: {} }); };
+  for (const r of rows.concat(pending)) {
+    const p = get(r.name); if (!p) continue;
+    const game = GAMES.find(g => g.id === r.game);
+    if (!game) continue; // roster rows just create the person
+    const pts = Number(r.points) || 0, sec = Number(r.seconds) || 0;
+    if (game.type === "quiz") {
+      const cur = p.g[game.id];
+      if (!cur || pts > cur.pts || (pts === cur.pts && sec < cur.sec)) p.g[game.id] = { pts, sec, total: Number(r.total) || 0 };
+    } else {
+      const cur = p.g[game.id] || { pts: 0 };
+      p.g[game.id] = { pts: Math.max(0, cur.pts + pts) };
+    }
+  }
+  return Object.values(people).map(p => ({ ...p, sum: GAMES.reduce((a, g) => a + (p.g[g.id] ? p.g[g.id].pts : 0), 0) }));
+}
+
+function render() {
+  $("tabs").innerHTML = [{ id: "all", name: "Overall" }].concat(GAMES)
+    .map(g => `<button data-v="${g.id}" aria-pressed="${view === g.id}">${esc(g.name)}</button>`).join("");
+  const game = GAMES.find(g => g.id === view);
+  let list = tally();
+  if (game && game.type === "quiz") list = list.filter(p => p.g[game.id]);
+  const score = p => game ? (p.g[game.id] ? p.g[game.id].pts : 0) : p.sum;
+  list.sort((a, b) => score(b) - score(a)
+    || (game && game.type === "quiz" ? a.g[game.id].sec - b.g[game.id].sec : 0)
+    || a.name.localeCompare(b.name));
+  if (!list.length) { $("board").innerHTML = ""; return; }
+  const top = score(list[0]);
+  const live = HOST && game && game.type === "live";
+  $("board").innerHTML = list.map((p, i) => {
+    const lead = i === 0 && top > 0;
+    let detail;
+    if (!game) detail = GAMES.map(g => `${g.name} ${p.g[g.id] ? p.g[g.id].pts : 0}`).join(" · ");
+    else if (game.type === "quiz") detail = `${p.g[game.id].pts}/${p.g[game.id].total} in ${P.fmt(p.g[game.id].sec)}`;
+    else detail = "Live game points";
+    const ctl = live ? `<div class="ctl"><button class="minus" data-d="-1" data-n="${esc(p.name)}" aria-label="Take a point from ${esc(p.name)}">−</button><button class="plus" data-d="1" data-n="${esc(p.name)}" aria-label="Give ${esc(p.name)} a point">+</button></div>` : "<div></div>";
+    return `<li class="row${lead ? " lead" : ""}"><div class="rank">${lead ? "👑" : i + 1}</div><div class="who">${esc(p.name)}<small>${esc(detail)}</small></div><div class="sc">${score(p)}</div>${ctl}</li>`;
+  }).join("");
+}
+
+async function refresh() {
+  if (!P.configured()) { $("status").textContent = "Add your Apps Script URL to config.js to see scores."; return; }
+  if (inflight || Date.now() - lastSend < 2500) return; // let the sheet catch up first
+  try {
+    const startedAt = Date.now();
+    const data = await P.load();
+    rows = Array.isArray(data) ? data : [];
+    pending = pending.filter(x => x.at > startedAt - 2500);
+    const n = tally().length;
+    $("status").textContent = n ? `${n} player${n > 1 ? "s" : ""} on the board` : "Waiting for the first scores…";
+    render();
+  } catch (e) { $("status").textContent = "Couldn't load scores. Retrying…"; }
+}
+
+async function send(row) {
+  pending.push({ ...row, at: Date.now() });
+  render();
+  inflight++;
+  try { await P.send(row); } catch (e) { $("note").textContent = "That didn't save. Check your internet connection."; }
+  inflight--; lastSend = Date.now();
+}
+
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; view = b.dataset.v; render(); });
+$("board").addEventListener("click", e => {
+  const b = e.target.closest("button[data-d]"); if (!b) return;
+  const d = +b.dataset.d, game = GAMES.find(g => g.id === view);
+  const p = tally().find(x => P.key(x.name) === P.key(b.dataset.n));
+  if (d < 0 && (!p || !p.g[game.id] || p.g[game.id].pts <= 0)) return;
+  send({ game: game.id, name: b.dataset.n, points: d, total: 0, seconds: 0 });
+});
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const names = $("names").value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+  names.forEach(n => send({ game: "roster", name: n, points: 0, total: 0, seconds: 0 }));
+  $("names").value = "";
+  $("note").textContent = names.length ? `Added ${names.length} player${names.length > 1 ? "s" : ""}` : "";
+});
+$("copy").addEventListener("click", async () => {
+  const list = tally().sort((a, b) => b.sum - a.sum);
+  const txt = "🎄 Holiday Party Results 🎄\n" + list.map((p, i) => `${i + 1}. ${p.name}: ${p.sum} pts (` + GAMES.map(g => `${g.name} ${p.g[g.id] ? p.g[g.id].pts : 0}`).join(", ") + ")").join("\n");
+  try { await navigator.clipboard.writeText(txt); $("note").textContent = "Copied. Paste it into the Meet chat or an email."; }
+  catch (e) { $("note").textContent = "Your browser blocked copying."; }
+});
+
+render(); refresh(); setInterval(refresh, 4000);
+}
+</script>
+</body>
+</html>
